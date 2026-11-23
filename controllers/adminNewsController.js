@@ -5,33 +5,112 @@ const News = require('../models/News');
 // @desc    Create news article
 // @route   POST /api/admin/news
 // @access  Private/Admin
+// @desc    Create news article
+// @route   POST /api/admin/news
+// @access  Private/Admin
+
 exports.createNews = async (req, res) => {
   try {
-    const { title, content, summary, category, tags, image, status, isFeatured } = req.body;
+    // console.log('========== CREATE NEWS ==========');
+    // console.log('Request Body:', req.body);
+    // console.log('User:', req.user?._id);
+    // console.log('=================================');
 
-    const news = await News.create({
+    const {
       title,
       content,
       summary,
       category,
-      tags: tags ? tags.split(',').map(tag => tag.trim()) : [],
+      tags,
       image,
+      status,
+      isFeatured
+    } = req.body;
+
+    // Required validation
+    if (!title || !title.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Title is required'
+      });
+    }
+
+    if (!content || !content.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Content is required'
+      });
+    }
+
+    if (!req.user?._id) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authenticated user not found'
+      });
+    }
+
+    const validCategories = [
+      'national',
+      'politics',
+      'economy',
+      'international',
+      'country',
+      'sports',
+      'religion',
+      'health',
+      'video',
+      'column',
+      'feature',
+      'opinion',
+      'literature',
+      'law',
+      'others'
+    ];
+
+    if (!validCategories.includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid news category',
+        category
+      });
+    }
+
+    const formattedTags = Array.isArray(tags)
+      ? tags.map(tag => String(tag).trim()).filter(Boolean)
+      : typeof tags === 'string'
+        ? tags.split(',').map(tag => tag.trim()).filter(Boolean)
+        : [];
+
+    const news = await News.create({
+      title: title.trim(),
+      content: content.trim(),
+      summary: summary?.trim() || '',
+      category,
+      tags: formattedTags,
+      image: image || '',
       author: req.user._id,
       status: status || 'draft',
-      isFeatured: isFeatured || false,
-      publishedAt: status === 'published' ? Date.now() : null
+      isFeatured: Boolean(isFeatured),
+      publishedAt: (status || 'draft') === 'published'
+        ? new Date()
+        : null
     });
 
     await news.populate('author', 'name email');
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
+      message: 'News created successfully',
       data: news
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error('CREATE NEWS ERROR:', error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
+      error: error.name
     });
   }
 };
@@ -47,7 +126,7 @@ exports.getAllNewsAdmin = async (req, res) => {
 
     // Build query
     let query = {};
-    
+
     if (req.query.status) {
       query.status = req.query.status;
     }
@@ -111,6 +190,7 @@ exports.getNewsById = async (req, res) => {
 // @desc    Update news article
 // @route   PUT /api/admin/news/:id
 // @access  Private/Admin
+
 exports.updateNews = async (req, res) => {
   try {
     let news = await News.findById(req.params.id);
@@ -122,7 +202,16 @@ exports.updateNews = async (req, res) => {
       });
     }
 
-    const { title, content, summary, category, tags, image, status, isFeatured } = req.body;
+    const {
+      title,
+      content,
+      summary,
+      category,
+      tags,
+      image,
+      status,
+      isFeatured
+    } = req.body;
 
     const updateData = {
       title,
@@ -135,8 +224,25 @@ exports.updateNews = async (req, res) => {
       updatedAt: Date.now()
     };
 
-    if (tags) {
-      updateData.tags = tags.split(',').map(tag => tag.trim());
+    // Handle tags as an array
+    if (tags !== undefined) {
+      if (!Array.isArray(tags)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Tags must be an array'
+        });
+      }
+
+      updateData.tags = [
+        ...new Set(
+          tags
+            .filter(tag => typeof tag === 'string')
+            .map(tag => tag.trim())
+            .filter(Boolean)
+            .map(tag => tag.replace(/^#+/, ''))
+            .filter(Boolean)
+        )
+      ].slice(0, 10);
     }
 
     // Set publishedAt if being published for the first time
@@ -147,20 +253,25 @@ exports.updateNews = async (req, res) => {
     news = await News.findByIdAndUpdate(
       req.params.id,
       updateData,
-      { new: true, runValidators: true }
+      {
+        new: true,
+        runValidators: true
+      }
     ).populate('author', 'name email');
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: news
     });
+
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
   }
 };
+
 
 // @desc    Delete news article
 // @route   DELETE /api/admin/news/:id
@@ -228,7 +339,7 @@ exports.getDashboardStats = async (req, res) => {
     const publishedNews = await News.countDocuments({ status: 'published' });
     const draftNews = await News.countDocuments({ status: 'draft' });
     const featuredNews = await News.countDocuments({ isFeatured: true });
-    
+
     // Get news by category
     const newsByCategory = await News.aggregate([
       { $group: { _id: '$category', count: { $sum: 1 } } },

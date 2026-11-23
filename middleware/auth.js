@@ -1,11 +1,15 @@
+
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-// Protect routes - verify token
+// Protect routes
 exports.protect = async (req, res, next) => {
   let token;
 
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith('Bearer')
+  ) {
     token = req.headers.authorization.split(' ')[1];
   }
 
@@ -18,15 +22,18 @@ exports.protect = async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
     req.user = await User.findById(decoded.id);
-    
+
+    // console.log(decoded)
+
     if (!req.user) {
       return res.status(401).json({
         success: false,
         message: 'User not found'
       });
     }
-    
+
     next();
   } catch (error) {
     return res.status(401).json({
@@ -36,22 +43,40 @@ exports.protect = async (req, res, next) => {
   }
 };
 
-// Admin only access
+// Admin only
 exports.admin = (req, res, next) => {
+  // console.log(req.user)
+
   if (req.user.role !== 'admin') {
     return res.status(403).json({
       success: false,
       message: 'Access denied. Admin only route.'
     });
   }
+
   next();
 };
 
-// Optional auth - doesn't fail if no token
+// Sub Editor only
+exports.subEditor = (req, res, next) => {
+  if (req.user.role !== 'sub-editor') {
+    return res.status(403).json({
+      success: false,
+      message: 'Access denied. Sub Editor only route.'
+    });
+  }
+
+  next();
+};
+
+// Optional authentication
 exports.optionalAuth = async (req, res, next) => {
   let token;
 
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith('Bearer')
+  ) {
     token = req.headers.authorization.split(' ')[1];
   }
 
@@ -63,13 +88,11 @@ exports.optionalAuth = async (req, res, next) => {
       req.user = null;
     }
   }
-  
+
   next();
 };
 
-
-
-// Advertiser only access
+// Advertiser only
 exports.advertiser = (req, res, next) => {
   if (req.user.role !== 'advertiser') {
     return res.status(403).json({
@@ -81,7 +104,7 @@ exports.advertiser = (req, res, next) => {
   next();
 };
 
-// Admin or advertiser access
+// Admin or advertiser
 exports.adminOrAdvertiser = (req, res, next) => {
   if (!['admin', 'advertiser'].includes(req.user.role)) {
     return res.status(403).json({

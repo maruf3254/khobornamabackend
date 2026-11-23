@@ -22,7 +22,23 @@ const newsSchema = new mongoose.Schema({
   category: {
     type: String,
     required: [true, 'Please provide a category'],
-    enum: ['politics', 'business', 'technology', 'sports', 'entertainment', 'health', 'science', 'world', 'local']
+    enum: [
+      'national',
+      'politics',
+      'economy',
+      'international',
+      'country',
+      'sports',
+      'religion',
+      'health',
+      'video',
+      'column',
+      'feature',
+      'opinion',
+      'literature',
+      'law',
+      'others'
+    ]
   },
   tags: [{
     type: String,
@@ -72,15 +88,20 @@ const newsSchema = new mongoose.Schema({
 });
 
 // Create slug from title before saving
-newsSchema.pre('save', function(next) {
+newsSchema.pre('save', async function () {
   if (this.isModified('title')) {
-    this.slug = this.title
+    const baseSlug = this.title
       .toLowerCase()
       .replace(/[^a-zA-Z0-9 ]/g, '')
-      .replace(/\s+/g, '-') + '-' + Date.now();
+      .trim()
+      .replace(/\s+/g, '-');
+
+    this.slug = `${baseSlug}-${Date.now()}-${Math.random()
+      .toString(36)
+      .substring(2, 8)}`;
   }
-  this.updatedAt = Date.now();
-  next();
+
+  this.updatedAt = new Date();
 });
 
 // Index for search

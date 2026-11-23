@@ -15,16 +15,60 @@ const {
   getDashboardStats
 } = require('../controllers/adminNewsController');
 
+
+
+const {
+  getAllUsers,
+  updateUserRole
+} = require('../controllers/adminUserController');
+
+
 // Validation rules
-const newsValidation = [
-  body('title').trim().notEmpty().withMessage('Title is required'),
-  body('content').trim().notEmpty().withMessage('Content is required'),
-  body('category').isIn(['politics', 'business', 'technology', 'sports', 'entertainment', 'health', 'science', 'world', 'local'])
-    .withMessage('Invalid category')
+const NEWS_CATEGORIES = [
+  'national',
+  'politics',
+  'economy',
+  'international',
+  'country',
+  'sports',
+  'religion',
+  'health',
+  'video',
+  'column',
+  'feature',
+  'opinion',
+  'literature',
+  'law',
+  'others'
 ];
+
+const newsValidation = [
+  body('title')
+    .trim()
+    .notEmpty()
+    .withMessage('Title is required'),
+
+  body('content')
+    .trim()
+    .notEmpty()
+    .withMessage('Content is required'),
+
+  body('category')
+    .isIn(NEWS_CATEGORIES)
+    .withMessage('Invalid news category')
+];
+
+// console.log(newsValidation)
 
 // All routes require authentication and admin role
 router.use(protect, admin);
+
+
+
+// User management
+router.get('/users', getAllUsers);
+router.patch('/users/:id/role', updateUserRole);
+
 
 // Dashboard stats
 router.get('/stats', getDashboardStats);

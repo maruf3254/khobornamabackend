@@ -12,6 +12,9 @@ const newsRoutes = require('./routes/newsRoutes');
 const commentRoutes = require('./routes/commentRoutes');
 const advertisementRoutes = require('./routes/advertisementRoutes');
 const adminAdvertisementRoutes = require('./routes/adminAdvertisementRoutes');
+const subEditorRoutes = require('./routes/subEditorRoutes');
+
+
 
 // Connect to database
 connectDB();
@@ -31,6 +34,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/comments', commentRoutes);
+
+
+app.use('/api/subeditor', subEditorRoutes);
+
 // Advertisement routes
 app.use('/api/advertisements', advertisementRoutes);
 app.use('/api/admin/advertisements', adminAdvertisementRoutes);

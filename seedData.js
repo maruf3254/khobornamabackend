@@ -1,13 +1,37 @@
 
-const mongoose = require('mongoose');
-require('dotenv').config();
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
 
-const User = require('./models/User');
-const News = require('./models/News');
-const Comment = require('./models/Comment');
+import User from './models/User.js';
+import News from './models/News.js';
+import Comment from './models/Comment.js';
+
+dotenv.config();
 
 // ========================================
-// নমুনা সংবাদ (বাংলা)
+// NEWS CATEGORIES
+// ========================================
+
+export const categories = [
+  'national',
+  'politics',
+  'economy',
+  'international',
+  'country',
+  'sports',
+  'religion',
+  'health',
+  'video',
+  'column',
+  'feature',
+  'opinion',
+  'literature',
+  'law',
+  'others'
+];
+
+// ========================================
+// SAMPLE NEWS (BANGLA)
 // ========================================
 
 const sampleNews = [
@@ -20,13 +44,14 @@ const sampleNews = [
       <p>সংশ্লিষ্ট উদ্যোগগুলো বাস্তবায়িত হলে তরুণদের জন্য নতুন কর্মসংস্থানের সুযোগ তৈরি হবে বলে আশা করা হচ্ছে।</p>
     `,
     summary: 'প্রযুক্তি, উদ্ভাবন ও কর্মসংস্থান বৃদ্ধির মাধ্যমে বাংলাদেশের ডিজিটাল অর্থনীতি শক্তিশালী করার উদ্যোগ নেওয়া হচ্ছে।',
-    category: 'technology',
+    category: 'economy',
     tags: ['প্রযুক্তি', 'ডিজিটাল অর্থনীতি', 'কৃত্রিম বুদ্ধিমত্তা', 'উদ্ভাবন'],
     image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80',
     status: 'published',
     isFeatured: true,
     views: 1250
   },
+
   {
     title: 'দেশের অর্থনীতিতে ইতিবাচক পরিবর্তনের প্রত্যাশা',
     content: `
@@ -36,13 +61,14 @@ const sampleNews = [
       <p>সংশ্লিষ্টরা আশা করছেন, পরিকল্পিত অর্থনৈতিক উদ্যোগের মাধ্যমে আগামী দিনে দেশের অর্থনীতিতে ইতিবাচক পরিবর্তন আসবে।</p>
     `,
     summary: 'বিনিয়োগ বৃদ্ধি, কর্মসংস্থান সৃষ্টি ও বাজারে স্থিতিশীলতা ফেরানোর মাধ্যমে অর্থনৈতিক উন্নয়নের প্রত্যাশা।',
-    category: 'business',
+    category: 'economy',
     tags: ['অর্থনীতি', 'ব্যবসা', 'বিনিয়োগ', 'কর্মসংস্থান'],
     image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80',
     status: 'published',
     isFeatured: true,
     views: 890
   },
+
   {
     title: 'নবায়নযোগ্য জ্বালানি উৎপাদনে নতুন সম্ভাবনা',
     content: `
@@ -52,13 +78,14 @@ const sampleNews = [
       <p>পরিবেশ সুরক্ষা ও টেকসই উন্নয়নের জন্য এ ধরনের উদ্যোগ গুরুত্বপূর্ণ বলে মনে করছেন সংশ্লিষ্টরা।</p>
     `,
     summary: 'সৌরশক্তিসহ নবায়নযোগ্য জ্বালানির ব্যবহার বাড়িয়ে পরিবেশবান্ধব বিদ্যুৎ উৎপাদনের নতুন সম্ভাবনা তৈরি হচ্ছে।',
-    category: 'science',
+    category: 'feature',
     tags: ['বিজ্ঞান', 'সৌরশক্তি', 'জ্বালানি', 'পরিবেশ'],
     image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=800&q=80',
     status: 'published',
     isFeatured: true,
     views: 2100
   },
+
   {
     title: 'আন্তর্জাতিক ক্রীড়াঙ্গনে বাংলাদেশের নতুন সাফল্য',
     content: `
@@ -75,6 +102,7 @@ const sampleNews = [
     isFeatured: false,
     views: 3500
   },
+
   {
     title: 'গ্রামীণ স্বাস্থ্যসেবার উন্নয়নে নতুন পরিকল্পনা',
     content: `
@@ -91,6 +119,7 @@ const sampleNews = [
     isFeatured: false,
     views: 670
   },
+
   {
     title: 'দেশীয় চলচ্চিত্রে নতুন সম্ভাবনা তৈরি হচ্ছে',
     content: `
@@ -100,13 +129,14 @@ const sampleNews = [
       <p>সংশ্লিষ্টরা আশা করছেন, যথাযথ পৃষ্ঠপোষকতা পেলে দেশীয় চলচ্চিত্র আন্তর্জাতিক বাজারেও ভালো অবস্থান তৈরি করতে পারবে।</p>
     `,
     summary: 'নতুন নির্মাতা, আধুনিক প্রযুক্তি ও বৈচিত্র্যময় গল্পে দেশীয় চলচ্চিত্র শিল্পে নতুন সম্ভাবনা তৈরি হচ্ছে।',
-    category: 'entertainment',
+    category: 'feature',
     tags: ['বিনোদন', 'চলচ্চিত্র', 'বাংলা সিনেমা', 'সংস্কৃতি'],
     image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80',
     status: 'published',
     isFeatured: false,
     views: 1800
   },
+
   {
     title: 'জলবায়ু পরিবর্তন মোকাবিলায় আন্তর্জাতিক উদ্যোগ',
     content: `
@@ -116,13 +146,14 @@ const sampleNews = [
       <p>পরিবেশ রক্ষায় সরকার, বেসরকারি প্রতিষ্ঠান এবং সাধারণ মানুষের সম্মিলিত উদ্যোগ প্রয়োজন বলে মনে করছেন সংশ্লিষ্টরা।</p>
     `,
     summary: 'জলবায়ু পরিবর্তনের প্রভাব মোকাবিলায় কার্বন নিঃসরণ কমানো ও আন্তর্জাতিক সহযোগিতা বাড়ানোর আহ্বান।',
-    category: 'world',
+    category: 'international',
     tags: ['জলবায়ু', 'পরিবেশ', 'আন্তর্জাতিক', 'কার্বন নিঃসরণ'],
     image: 'https://images.unsplash.com/photo-1532375810709-75b1da00537c?w=800&q=80',
     status: 'published',
     isFeatured: false,
     views: 980
   },
+
   {
     title: 'নগরজীবনে সবুজায়নে নতুন উদ্যোগ',
     content: `
@@ -132,13 +163,14 @@ const sampleNews = [
       <p>নগরকে আরও পরিচ্ছন্ন ও বাসযোগ্য করতে এ ধরনের উদ্যোগ অব্যাহত রাখার আহ্বান জানিয়েছেন সংশ্লিষ্টরা।</p>
     `,
     summary: 'নগর পরিবেশ উন্নয়নে বৃক্ষরোপণ, ছাদবাগান ও জনসচেতনতা বৃদ্ধির উদ্যোগ নেওয়া হচ্ছে।',
-    category: 'local',
+    category: 'national',
     tags: ['স্থানীয়', 'পরিবেশ', 'বৃক্ষরোপণ', 'নগরায়ণ'],
     image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80',
     status: 'published',
     isFeatured: false,
     views: 450
   },
+
   {
     title: 'নির্বাচন সামনে রেখে রাজনৈতিক অঙ্গনে আলোচনা',
     content: `
@@ -155,6 +187,7 @@ const sampleNews = [
     isFeatured: false,
     views: 1200
   },
+
   {
     title: 'নতুন প্রযুক্তিপণ্য বাজারে আনার প্রস্তুতি চলছে',
     content: `
@@ -162,7 +195,7 @@ const sampleNews = [
       <p>প্রতিষ্ঠানটির পক্ষ থেকে জানানো হয়েছে, পণ্যটির বিভিন্ন বৈশিষ্ট্য ও মূল্য সম্পর্কে বিস্তারিত তথ্য পরবর্তী সময়ে প্রকাশ করা হবে।</p>
     `,
     summary: 'নতুন প্রযুক্তিপণ্য বাজারে আনার প্রস্তুতি চলছে। বিস্তারিত তথ্য শিগগিরই প্রকাশ করা হবে।',
-    category: 'technology',
+    category: 'others',
     tags: ['প্রযুক্তি', 'নতুন পণ্য', 'উদ্ভাবন'],
     image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&q=80',
     status: 'draft',
@@ -172,34 +205,67 @@ const sampleNews = [
 ];
 
 // ========================================
-// নমুনা মন্তব্য (বাংলা)
+// SAMPLE COMMENTS
 // ========================================
 
 const sampleComments = [
-  { content: 'খুবই তথ্যবহুল একটি প্রতিবেদন। এমন সংবাদ আরও পড়তে চাই।', newsIndex: 0 },
-  { content: 'প্রযুক্তি খাতে বাংলাদেশের এগিয়ে যাওয়া সত্যিই আশাব্যঞ্জক।', newsIndex: 0 },
-  { content: 'দেশের অর্থনৈতিক পরিস্থিতি নিয়ে গুরুত্বপূর্ণ আলোচনা।', newsIndex: 1 },
-  { content: 'পরিবেশবান্ধব জ্বালানি নিয়ে আরও বিস্তারিত জানতে চাই।', newsIndex: 2 },
-  { content: 'বাংলাদেশের খেলাধুলার উন্নয়নে এ ধরনের উদ্যোগ প্রয়োজন।', newsIndex: 3 },
-  { content: 'গ্রামীণ স্বাস্থ্যসেবার উন্নয়ন অত্যন্ত জরুরি।', newsIndex: 4 }
+  {
+    content: 'খুবই তথ্যবহুল একটি প্রতিবেদন। এমন সংবাদ আরও পড়তে চাই।',
+    newsIndex: 0
+  },
+  {
+    content: 'প্রযুক্তি খাতে বাংলাদেশের এগিয়ে যাওয়া সত্যিই আশাব্যঞ্জক।',
+    newsIndex: 0
+  },
+  {
+    content: 'দেশের অর্থনৈতিক পরিস্থিতি নিয়ে গুরুত্বপূর্ণ আলোচনা।',
+    newsIndex: 1
+  },
+  {
+    content: 'পরিবেশবান্ধব জ্বালানি নিয়ে আরও বিস্তারিত জানতে চাই।',
+    newsIndex: 2
+  },
+  {
+    content: 'বাংলাদেশের খেলাধুলার উন্নয়নে এ ধরনের উদ্যোগ প্রয়োজন।',
+    newsIndex: 3
+  },
+  {
+    content: 'গ্রামীণ স্বাস্থ্যসেবার উন্নয়ন অত্যন্ত জরুরি।',
+    newsIndex: 4
+  }
 ];
 
 // ========================================
-// ডেটাবেজ সিড করার মূল ফাংশন
+// DATABASE SEED FUNCTION
 // ========================================
 
 const seedDatabase = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
-    console.log('✅ MongoDB সংযোগ সফল হয়েছে');
 
-    // আগের সংবাদ ও মন্তব্য মুছে ফেলা
-    console.log('পুরোনো সংবাদ ও মন্তব্য মুছে ফেলা হচ্ছে...');
+    console.log('MongoDB connection successful');
+
+    // Validate categories before inserting
+    const invalidNews = sampleNews.filter(
+      news => !categories.includes(news.category)
+    );
+
+    if (invalidNews.length > 0) {
+      throw new Error(
+        `Invalid categories found: ${invalidNews.map(n => n.category).join(', ')}`
+      );
+    }
+
+    // Delete previous news and comments
+    console.log('Deleting old news and comments...');
+
     await News.deleteMany({});
     await Comment.deleteMany({});
 
-    // অ্যাডমিন খুঁজে বের করা অথবা তৈরি করা
-    let admin = await User.findOne({ email: 'admin@news.com' });
+    // Find or create admin
+    let admin = await User.findOne({
+      email: 'admin@news.com'
+    });
 
     if (!admin) {
       admin = await User.create({
@@ -209,11 +275,13 @@ const seedDatabase = async () => {
         role: 'admin'
       });
 
-      console.log('✅ অ্যাডমিন অ্যাকাউন্ট তৈরি হয়েছে');
+      console.log('Admin account created');
     }
 
-    // সাধারণ পরীক্ষামূলক ব্যবহারকারী
-    let testUser = await User.findOne({ email: 'user@news.com' });
+    // Find or create test user
+    let testUser = await User.findOne({
+      email: 'user@news.com'
+    });
 
     if (!testUser) {
       testUser = await User.create({
@@ -223,11 +291,11 @@ const seedDatabase = async () => {
         role: 'user'
       });
 
-      console.log('✅ সাধারণ ব্যবহারকারী তৈরি হয়েছে');
+      console.log('Test user created');
     }
 
-    // সংবাদ তৈরি
-    console.log('সংবাদ তৈরি করা হচ্ছে...');
+    // Create news
+    console.log('Creating sample news...');
 
     const createdNews = [];
 
@@ -235,14 +303,20 @@ const seedDatabase = async () => {
       const news = await News.create({
         ...newsItem,
         author: admin._id,
+
         publishedAt:
           newsItem.status === 'published'
-            ? new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000)
+            ? new Date(
+              Date.now() -
+              Math.random() * 7 * 24 * 60 * 60 * 1000
+            )
             : null,
+
         likes:
           newsItem.status === 'published'
             ? [testUser._id]
             : [],
+
         likesCount:
           newsItem.status === 'published'
             ? 1
@@ -252,10 +326,10 @@ const seedDatabase = async () => {
       createdNews.push(news);
     }
 
-    console.log(`✅ মোট ${createdNews.length}টি সংবাদ তৈরি হয়েছে`);
+    console.log(`Created ${createdNews.length} news items`);
 
-    // মন্তব্য তৈরি
-    console.log('মন্তব্য তৈরি করা হচ্ছে...');
+    // Create comments
+    console.log('Creating comments...');
 
     for (const commentData of sampleComments) {
       await Comment.create({
@@ -265,15 +339,18 @@ const seedDatabase = async () => {
       });
     }
 
-    console.log(`✅ মোট ${sampleComments.length}টি মন্তব্য তৈরি হয়েছে`);
+    console.log(`Created ${sampleComments.length} comments`);
 
-    // ব্যবহারকারীর পছন্দের সংবাদ যোগ করা
-    testUser.favorites = createdNews.slice(0, 3).map(news => news._id);
+    // Add favorite news
+    testUser.favorites = createdNews
+      .slice(0, 3)
+      .map(news => news._id);
+
     await testUser.save();
 
-    console.log('✅ পছন্দের সংবাদ যুক্ত হয়েছে');
+    console.log('Favorite news added');
 
-    // চূড়ান্ত ফলাফল
+    // Final statistics
     const publishedCount = createdNews.filter(
       news => news.status === 'published'
     ).length;
@@ -282,28 +359,46 @@ const seedDatabase = async () => {
       news => news.status === 'draft'
     ).length;
 
-    console.log('\n========================================');
-    console.log('🎉 ডেটাবেজ সফলভাবে তৈরি হয়েছে!');
-    console.log('========================================\n');
-
-    console.log('অ্যাডমিন লগইন:');
-    console.log('ইমেইল: admin@news.com');
-    console.log('পাসওয়ার্ড: admin123\n');
-
-    console.log('সাধারণ ব্যবহারকারী লগইন:');
-    console.log('ইমেইল: user@news.com');
-    console.log('পাসওয়ার্ড: user123\n');
-
-    console.log(`প্রকাশিত সংবাদ: ${publishedCount}টি`);
-    console.log(`খসড়া সংবাদ: ${draftCount}টি`);
-    console.log(`মোট মন্তব্য: ${sampleComments.length}টি`);
+    // Category statistics
+    const categoryStats = categories.map(category => ({
+      category,
+      count: createdNews.filter(
+        news => news.category === category
+      ).length
+    }));
 
     console.log('\n========================================');
+    console.log('DATABASE SEEDED SUCCESSFULLY');
+    console.log('========================================');
 
+    console.log('\nAdmin Login:');
+    console.log('Email: admin@news.com');
+    console.log('Password: admin123');
+
+    console.log('\nTest User Login:');
+    console.log('Email: user@news.com');
+    console.log('Password: user123');
+
+    console.log('\nNews Statistics:');
+    console.log(`Published News: ${publishedCount}`);
+    console.log(`Draft News: ${draftCount}`);
+    console.log(`Total Comments: ${sampleComments.length}`);
+
+    console.log('\nCategory Statistics:');
+
+    categoryStats.forEach(item => {
+      console.log(`${item.category}: ${item.count}`);
+    });
+
+    console.log('\n========================================');
+
+    await mongoose.disconnect();
     process.exit(0);
 
   } catch (error) {
-    console.error('❌ ডেটাবেজ তৈরিতে সমস্যা হয়েছে:', error.message);
+    console.error('Database seeding failed:', error);
+
+    await mongoose.disconnect();
     process.exit(1);
   }
 };
