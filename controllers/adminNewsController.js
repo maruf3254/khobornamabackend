@@ -64,6 +64,11 @@ exports.createNews = async (req, res) => {
       'opinion',
       'literature',
       'law',
+      'education',
+      'entertainment',
+      'agriculture',
+      'expatriates',
+      'lifestyle',
       'others'
     ];
 

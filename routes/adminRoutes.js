@@ -39,6 +39,11 @@ const NEWS_CATEGORIES = [
   'opinion',
   'literature',
   'law',
+  'education',
+  'entertainment',
+  'agriculture',
+  'expatriates',
+  'lifestyle',
   'others'
 ];
 

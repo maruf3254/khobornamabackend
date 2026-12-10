@@ -37,6 +37,11 @@ const newsSchema = new mongoose.Schema({
       'opinion',
       'literature',
       'law',
+      'education',
+      'entertainment',
+      'agriculture',
+      'expatriates',
+      'lifestyle',
       'others'
     ]
   },
