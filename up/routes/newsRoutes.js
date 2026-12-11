@@ -14,7 +14,8 @@ const {
   getRelatedNews,
   getCategories,
   getLatestNews,
-  getPopularNews
+  getPopularNews,
+  getNewsByAuthor
 } = require('../controllers/userNewsController');
 
 const {
@@ -43,5 +44,7 @@ router.get('/user/favorites', protect, getFavorites);
 router.post('/:id/like', protect, toggleLike);
 router.post('/:id/favorite', protect, toggleFavorite);
 router.post('/:newsId/comments', protect, addComment);
+
+router.get('/author/:authorId', getNewsByAuthor);
 
 module.exports = router;

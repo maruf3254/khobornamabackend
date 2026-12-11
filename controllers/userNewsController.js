@@ -1,5 +1,6 @@
 const News = require('../models/News');
 const User = require('../models/User');
+const mongoose = require('mongoose');
 
 // ==================== USER CONTROLLERS ====================
 
@@ -481,6 +482,92 @@ exports.getPopularNews = async (req, res) => {
     res.status(500).json({
       success: false,
       message: error.message
+    });
+  }
+};
+
+
+
+
+// ==================== NEWS BY AUTHOR ====================
+
+// @desc    Get all published news by a specific author
+// @route   GET /api/news/author/:authorId
+// @access  Public
+
+exports.getNewsByAuthor = async (req, res) => {
+
+  // console.log("kjalf")
+  try {
+    const { authorId } = req.params;
+
+    // Validate Author ID
+    if (!mongoose.isValidObjectId(authorId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid author ID'
+      });
+    }
+
+    // Pagination
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(
+      50,
+      Math.max(1, parseInt(req.query.limit, 10) || 12)
+    );
+
+    const skip = (page - 1) * limit;
+
+    // Find Author
+    const author = await User.findById(authorId)
+      .select('name avatar role');
+
+    if (!author) {
+      return res.status(404).json({
+        success: false,
+        message: 'Author not found'
+      });
+    }
+
+    // Find Published News
+    const query = {
+      author: authorId,
+      status: 'published'
+    };
+
+    const total = await News.countDocuments(query);
+
+    const news = await News.find(query)
+      .populate('author', 'name avatar role')
+      .select('-content -likes')
+      .sort({
+        publishedAt: -1,
+        createdAt: -1
+      })
+      .skip(skip)
+      .limit(limit);
+
+    // Response
+    res.status(200).json({
+      success: true,
+      message: 'Author news fetched successfully',
+      author,
+      count: news.length,
+      total,
+      totalPages: Math.ceil(total / limit),
+      currentPage: page,
+      data: {
+        author,
+        news
+      }
+    });
+
+  } catch (error) {
+    console.error('Get author news error:', error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to fetch author news'
     });
   }
 };
