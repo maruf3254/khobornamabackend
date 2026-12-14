@@ -123,7 +123,8 @@ exports.createNews = async (req, res) => {
       summary,
       category,
       tags,
-      image
+      image,
+      imageCredit
     } = req.body;
 
     if (!title || !content || !category) {
@@ -140,6 +141,7 @@ exports.createNews = async (req, res) => {
       category,
       tags: parseTags(tags),
       image,
+      imageCredit: imageCredit?.trim() || 'খবরনামা',
       author: req.user._id,
 
       // Sub Editor cannot publish directly
@@ -215,8 +217,13 @@ exports.updateNews = async (req, res) => {
       summary,
       category,
       tags,
-      image
+      image,
+      imageCredit
     } = req.body;
+
+    if (imageCredit !== undefined) {
+      news.imageCredit = imageCredit.trim() || 'খবরনামা';
+    }
 
     // Update only allowed fields
     if (title !== undefined) news.title = title;

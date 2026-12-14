@@ -57,6 +57,12 @@ const newsSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  imageCredit: {
+    type: String,
+    trim: true,
+    maxlength: [100, 'Image credit cannot exceed 100 characters'],
+    default: 'খবরনামা'
+  },
   author: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

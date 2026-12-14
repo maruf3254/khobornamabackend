@@ -23,6 +23,7 @@ exports.createNews = async (req, res) => {
       category,
       tags,
       image,
+      imageCredit,
       status,
       isFeatured
     } = req.body;
@@ -97,6 +98,7 @@ exports.createNews = async (req, res) => {
       category,
       tags: formattedTags,
       image: image || '',
+      imageCredit: imageCredit?.trim() || 'খবরনামা',
       author: req.user._id,
       status: status || 'draft',
       isFeatured: Boolean(isFeatured),
@@ -218,6 +220,7 @@ exports.updateNews = async (req, res) => {
       category,
       tags,
       image,
+      imageCredit,
       status,
       isFeatured
     } = req.body;
@@ -228,10 +231,15 @@ exports.updateNews = async (req, res) => {
       summary,
       category,
       image,
+      imageCredit: imageCredit?.trim() || '',
       status,
       isFeatured,
       updatedAt: Date.now()
     };
+
+    if (imageCredit !== undefined) {
+      updateData.imageCredit = imageCredit.trim() || 'খবরনামা';
+    }
 
     // Handle tags as an array
     if (tags !== undefined) {
