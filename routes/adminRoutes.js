@@ -44,6 +44,10 @@ const NEWS_CATEGORIES = [
   'agriculture',
   'expatriates',
   'lifestyle',
+  'editorial',
+  'information-technology',
+  'history-heritage',
+  'headline-review',
   'others'
 ];
 

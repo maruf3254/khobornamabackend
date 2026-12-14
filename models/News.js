@@ -42,6 +42,10 @@ const newsSchema = new mongoose.Schema({
       'agriculture',
       'expatriates',
       'lifestyle',
+      'editorial',
+      'information-technology',
+      'history-heritage',
+      'headline-review',
       'others'
     ]
   },

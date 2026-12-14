@@ -47,36 +47,36 @@ app.use('/api/admin/advertisements', adminAdvertisementRoutes);
 //seo start here 
 
 const escapeHtml = (value = '') =>
-  String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 
 const stripHtml = (value = '') =>
-  String(value).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    String(value).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 app.get('/api/seo/news/:slug', async (req, res) => {
-  try {
-    const news = await News.findOne({
-      slug: req.params.slug,
-      status: 'published'
-    }).select('title summary image slug category publishedAt createdAt');
+    try {
+        const news = await News.findOne({
+            slug: req.params.slug,
+            status: 'published'
+        }).select('title summary image slug category publishedAt createdAt');
 
-    if (!news) {
-      return res.status(404).send('News not found');
-    }
+        if (!news) {
+            return res.status(404).send('News not found');
+        }
 
-    const title = news.title || 'খবরনামা';
-    const description = stripHtml(
-      news.summary || news.title || 'খবরনামা — সময়ের সত্য কথন'
-    ).slice(0, 200);
+        const title = news.title || 'খবরনামা';
+        const description = stripHtml(
+            news.summary || news.title || 'খবরনামা — সময়ের সত্য কথন'
+        ).slice(0, 200);
 
-    const image = news.image || 'https://i.imgur.com/Xkp2QhW.png';
-    const url = `https://khobornama.com/news/${encodeURIComponent(news.slug)}`;
+        const image = news.image || 'https://i.imgur.com/Xkp2QhW.png';
+        const url = `https://khobornama.com/news/${encodeURIComponent(news.slug)}`;
 
-    const html = `<!DOCTYPE html>
+        const html = `<!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
@@ -111,75 +111,74 @@ app.get('/api/seo/news/:slug', async (req, res) => {
 </body>
 </html>`;
 
-    res.set('Content-Type', 'text/html; charset=utf-8');
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=60');
-    return res.status(200).send(html);
+        res.set('Content-Type', 'text/html; charset=utf-8');
+        res.set('Cache-Control', 'public, max-age=0, s-maxage=60');
+        return res.status(200).send(html);
 
-  } catch (error) {
-    console.error('Social SEO error:', error);
-    return res.status(500).send('Unable to generate preview');
-  }
+    } catch (error) {
+        console.error('Social SEO error:', error);
+        return res.status(500).send('Unable to generate preview');
+    }
 });
 
 
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ success: true, message: 'API is running' });
+    res.json({ success: true, message: 'API is running' });
 });
 
 app.get('/test-route', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Test route is working'
-  });
+    res.json({
+        success: true,
+        message: 'Test route is working'
+    });
 });
 
 app.get('/api/seo/test', (req, res) => {
-  res.json({
-    success: true,
-    message: 'SEO route is working'
-  });
+    res.json({
+        success: true,
+        message: 'SEO route is working'
+    });
 });
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+    console.error(err.stack);
 
-  if (err.name === 'ValidationError') {
-    const messages = Object.values(err.errors).map(e => e.message);
-    return res.status(400).json({
-      success: false,
-      message: messages.join(', ')
+    if (err.name === 'ValidationError') {
+        const messages = Object.values(err.errors).map(e => e.message);
+        return res.status(400).json({
+            success: false,
+            message: messages.join(', ')
+        });
+    }
+
+    if (err.code === 11000) {
+        return res.status(400).json({
+            success: false,
+            message: 'Duplicate field value entered'
+        });
+    }
+
+    res.status(err.status || 500).json({
+        success: false,
+        message: err.message || 'Server Error'
     });
-  }
-
-  if (err.code === 11000) {
-    return res.status(400).json({
-      success: false,
-      message: 'Duplicate field value entered'
-    });
-  }
-
-  res.status(err.status || 500).json({
-    success: false,
-    message: err.message || 'Server Error'
-  });
 });
 
 // Handle 404
 app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: 'Route not found'
-  });
+    res.status(404).json({
+        success: false,
+        message: 'Route not found'
+    });
 });
 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+    console.log(`Server running on port ${PORT}`);
 });
-
 
 
