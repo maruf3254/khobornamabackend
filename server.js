@@ -13,6 +13,7 @@ const commentRoutes = require('./routes/commentRoutes');
 const advertisementRoutes = require('./routes/advertisementRoutes');
 const adminAdvertisementRoutes = require('./routes/adminAdvertisementRoutes');
 const subEditorRoutes = require('./routes/subEditorRoutes');
+const videoRoutes = require('./routes/videoRoutes.js');
 const News = require('./models/News');
 
 
@@ -35,6 +36,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/comments', commentRoutes);
+app.use('/api/videos', videoRoutes);
 
 
 app.use('/api/subeditor', subEditorRoutes);
