@@ -495,13 +495,11 @@ exports.getPopularNews = async (req, res) => {
 // @route   GET /api/news/author/:authorId
 // @access  Public
 
-exports.getNewsByAuthor = async (req, res) => {
 
-  // console.log("kjalf")
+exports.getNewsByAuthor = async (req, res) => {
   try {
     const { authorId } = req.params;
 
-    // Validate Author ID
     if (!mongoose.isValidObjectId(authorId)) {
       return res.status(400).json({
         success: false,
@@ -509,7 +507,6 @@ exports.getNewsByAuthor = async (req, res) => {
       });
     }
 
-    // Pagination
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(
       50,
@@ -529,32 +526,86 @@ exports.getNewsByAuthor = async (req, res) => {
       });
     }
 
-    // Find Published News
     const query = {
       author: authorId,
       status: 'published'
     };
 
-    const total = await News.countDocuments(query);
-
-    const news = await News.find(query)
+    // Fetch all published news
+    const allNews = await News.find(query)
       .populate('author', 'name avatar role')
       .select('-content -likes')
       .sort({
         publishedAt: -1,
-        createdAt: -1
+        createdAt: -1,
+        _id: -1
       })
-      .skip(skip)
-      .limit(limit);
+      .lean();
 
-    // Response
+    // Separate Opinion and Other News
+    const opinionNews = [];
+    const otherNews = [];
+
+    allNews.forEach(item => {
+      const category = String(item.category || '')
+        .trim()
+        .toLowerCase();
+
+      if (category === 'opinion') {
+        opinionNews.push(item);
+      } else {
+        otherNews.push(item);
+      }
+    });
+
+    // Opinion always gets first priority
+    const opinionCount = opinionNews.length;
+
+    let news = [];
+
+    if (skip < opinionCount) {
+      // Remaining Opinion for this page
+      const remainingOpinion = opinionNews.slice(
+        skip,
+        skip + limit
+      );
+
+      news = [...remainingOpinion];
+
+      // Fill remaining slots with Other News
+      const remainingSlots = limit - news.length;
+
+      if (remainingSlots > 0) {
+        const otherNewsSkip = 0;
+
+        news = [
+          ...news,
+          ...otherNews.slice(
+            otherNewsSkip,
+            otherNewsSkip + remainingSlots
+          )
+        ];
+      }
+    } else {
+      // All Opinions already displayed
+      const otherNewsSkip = skip - opinionCount;
+
+      news = otherNews.slice(
+        otherNewsSkip,
+        otherNewsSkip + limit
+      );
+    }
+
+    const total = allNews.length;
+    const totalPages = Math.ceil(total / limit);
+
     res.status(200).json({
       success: true,
       message: 'Author news fetched successfully',
       author,
       count: news.length,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages,
       currentPage: page,
       data: {
         author,
