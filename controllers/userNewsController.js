@@ -441,18 +441,16 @@ exports.getLatestNews = async (req, res) => {
 // @route   GET /api/news/popular
 // @access  Public
 
+
 exports.getPopularNews = async (req, res) => {
-  // console.log("Dfsd")
-
-
   try {
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.max(1, parseInt(req.query.limit, 10) || 12);
     const skip = (page - 1) * limit;
 
-
     const query = {
-      status: 'published'
+      status: 'published',
+      publishedAt: { $lte: new Date() }
     };
 
     const total = await News.countDocuments(query);
@@ -461,16 +459,17 @@ exports.getPopularNews = async (req, res) => {
       .populate('author', 'name avatar')
       .select('-content')
       .sort({
+        publishedAt: -1,
         views: -1,
         likesCount: -1,
-        publishedAt: -1
+        _id: -1
       })
       .skip(skip)
       .limit(limit);
 
     res.status(200).json({
       success: true,
-      message: 'Popular news fetched successfully',
+      message: 'Latest popular news fetched successfully',
       count: news.length,
       total,
       totalPages: Math.ceil(total / limit),
@@ -485,6 +484,7 @@ exports.getPopularNews = async (req, res) => {
     });
   }
 };
+
 
 
 
